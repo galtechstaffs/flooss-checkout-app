@@ -1,0 +1,11 @@
+api_version = "2025-04"
+
+[[extensions]]
+uid = "cd1ba018-e621-f2e7-ff3e-aa2a3ab4d8a7f1c54889"
+type = "ui_extension"
+name = "FLOOSS Payment"
+handle = "flooss-thankyou"
+
+  [[extensions.targeting]]
+  module = "./src/ThankYou.jsx"
+  target = "purchase.thank-you.block.render"

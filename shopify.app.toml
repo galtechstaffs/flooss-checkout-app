@@ -1,0 +1,22 @@
+name = "FLOOSS Pay"
+client_id = "aa5971ebb617825dc25862f5ba9174b3"
+application_url = "https://12d6-2a00-f2a-e037-5f0-b096-3126-7f33-cd0a.ngrok-free.app"
+embedded = false
+
+[access_scopes]
+scopes = "read_orders,write_orders"
+
+[auth]
+redirect_urls = [
+  "https://12d6-2a00-f2a-e037-5f0-b096-3126-7f33-cd0a.ngrok-free.app/shopify/callback"
+]
+
+[webhooks]
+api_version = "2025-04"
+
+  [[webhooks.subscriptions]]
+  topics = ["orders/create"]
+  uri = "https://12d6-2a00-f2a-e037-5f0-b096-3126-7f33-cd0a.ngrok-free.app/webhook/shopify/orders-create"
+
+[build]
+automatically_update_urls_on_dev = false

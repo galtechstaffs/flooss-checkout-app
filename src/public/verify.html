@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pay with FLOOSS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    .flooss-gradient { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); }
+    .flooss-btn { background: #00c896; }
+    .flooss-btn:hover { background: #00b085; }
+    .flooss-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+    .spinner { border: 3px solid #e2e8f0; border-top-color: #00c896; border-radius: 50%; width: 24px; height: 24px; animation: spin 0.8s linear infinite; display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .step { display: none; }
+    .step.active { display: block; }
+    [dir="rtl"] { text-align: right; }
+    .otp-input { letter-spacing: 0.5em; text-align: center; font-size: 1.5rem; }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+  <!-- Language Toggle -->
+  <div class="fixed top-4 right-4 z-50">
+    <button id="langToggle" onclick="toggleLanguage()" class="bg-white shadow-md rounded-full px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+      العربية
+    </button>
+  </div>
+
+  <div class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md">
+
+      <!-- Header -->
+      <div class="text-center mb-8">
+        <div class="flooss-gradient inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-4">
+          <span class="text-white text-2xl font-bold">F</span>
+        </div>
+        <h1 class="text-2xl font-bold text-gray-900" data-en="Pay with FLOOSS" data-ar="ادفع عبر فلوس">Pay with FLOOSS</h1>
+        <p class="text-gray-500 mt-1" data-en="Split your payment into easy installments" data-ar="قسّط دفعتك على أقساط سهلة">Split your payment into easy installments</p>
+      </div>
+
+      <!-- Order Info -->
+      <div id="orderInfo" class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-6 hidden">
+        <div class="flex justify-between items-center">
+          <span class="text-gray-500 text-sm" data-en="Order Total" data-ar="إجمالي الطلب">Order Total</span>
+          <span id="orderTotal" class="text-xl font-bold text-gray-900"></span>
+        </div>
+        <div class="flex justify-between items-center mt-1">
+          <span class="text-gray-500 text-sm" data-en="Order" data-ar="الطلب">Order</span>
+          <span id="orderName" class="text-sm text-gray-600"></span>
+        </div>
+      </div>
+
+      <!-- Step 1: Phone Number -->
+      <div id="step-phone" class="step active">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+          <label class="block text-sm font-medium text-gray-700 mb-2" data-en="Bahrain Mobile Number" data-ar="رقم الهاتف البحريني">Bahrain Mobile Number</label>
+          <div class="flex items-center gap-2">
+            <span class="text-gray-400 text-lg font-medium">+973</span>
+            <input
+              id="phoneInput"
+              type="tel"
+              maxlength="8"
+              pattern="[0-9]{8}"
+              inputmode="numeric"
+              placeholder="33XXXXXX"
+              class="flex-1 px-4 py-3 border border-gray-200 rounded-xl text-lg focus:ring-2 focus:ring-green-400 focus:border-transparent outline-none"
+            >
+          </div>
+          <p id="phoneError" class="text-red-500 text-sm mt-2 hidden"></p>
+          <button id="sendOtpBtn" onclick="handleSendOtp()" class="flooss-btn w-full mt-4 py-3 rounded-xl text-white font-semibold text-lg transition-colors">
+            <span data-en="Continue" data-ar="متابعة">Continue</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: OTP Verification -->
+      <div id="step-otp" class="step">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+          <p class="text-sm text-gray-500 mb-1" data-en="We sent a code to" data-ar="أرسلنا رمز التحقق إلى">We sent a code to</p>
+          <p id="otpPhone" class="text-lg font-semibold text-gray-900 mb-4"></p>
+
+          <label class="block text-sm font-medium text-gray-700 mb-2" data-en="Enter 6-digit OTP" data-ar="أدخل رمز التحقق المكون من 6 أرقام">Enter 6-digit OTP</label>
+          <input
+            id="otpInput"
+            type="tel"
+            maxlength="6"
+            inputmode="numeric"
+            placeholder="000000"
+            class="otp-input w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-green-400 focus:border-transparent outline-none"
+          >
+
+          <div class="flex items-center justify-between mt-3">
+            <span id="otpTimer" class="text-sm text-gray-400"></span>
+            <button id="resendBtn" onclick="handleResendOtp()" class="text-sm text-green-600 font-medium hidden hover:underline" data-en="Resend OTP" data-ar="إعادة إرسال الرمز">Resend OTP</button>
+          </div>
+
+          <p id="otpError" class="text-red-500 text-sm mt-2 hidden"></p>
+
+          <button id="verifyOtpBtn" onclick="handleVerifyOtp()" class="flooss-btn w-full mt-4 py-3 rounded-xl text-white font-semibold text-lg transition-colors">
+            <span data-en="Verify" data-ar="تحقق">Verify</span>
+          </button>
+
+          <button onclick="goToStep('phone')" class="w-full mt-2 py-2 text-gray-500 text-sm hover:text-gray-700" data-en="Change phone number" data-ar="تغيير رقم الهاتف">Change phone number</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Processing Payment -->
+      <div id="step-processing" class="step">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-8 text-center">
+          <div class="spinner mx-auto mb-4" style="width: 48px; height: 48px; border-width: 4px;"></div>
+          <h2 class="text-lg font-semibold text-gray-900 mb-2" data-en="Processing Payment" data-ar="جاري معالجة الدفع">Processing Payment</h2>
+          <p class="text-gray-500 text-sm" data-en="Please complete the payment in your FLOOSS app. This page will update automatically." data-ar="يرجى إتمام الدفع في تطبيق فلوس. سيتم تحديث هذه الصفحة تلقائيًا.">Please complete the payment in your FLOOSS app. This page will update automatically.</p>
+          <p id="pollTimer" class="text-gray-400 text-xs mt-4"></p>
+        </div>
+      </div>
+
+      <!-- Step 4: Success -->
+      <div id="step-success" class="step">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-8 text-center">
+          <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+          </div>
+          <h2 class="text-lg font-semibold text-gray-900 mb-2" data-en="Payment Successful!" data-ar="تم الدفع بنجاح!">Payment Successful!</h2>
+          <p class="text-gray-500 text-sm" data-en="Your FLOOSS installment plan has been set up. You will receive a confirmation shortly." data-ar="تم إعداد خطة التقسيط الخاصة بك عبر فلوس. ستتلقى تأكيدًا قريبًا.">Your FLOOSS installment plan has been set up. You will receive a confirmation shortly.</p>
+          <a id="returnToStore" href="#" class="flooss-btn inline-block mt-6 px-8 py-3 rounded-xl text-white font-semibold transition-colors" data-en="Return to Store" data-ar="العودة إلى المتجر">Return to Store</a>
+        </div>
+      </div>
+
+      <!-- Step 5: Error -->
+      <div id="step-error" class="step">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-8 text-center">
+          <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </div>
+          <h2 class="text-lg font-semibold text-gray-900 mb-2" data-en="Payment Failed" data-ar="فشل الدفع">Payment Failed</h2>
+          <p id="errorMessage" class="text-gray-500 text-sm"></p>
+          <button onclick="resetFlow()" class="flooss-btn inline-block mt-6 px-8 py-3 rounded-xl text-white font-semibold transition-colors" data-en="Try Again" data-ar="حاول مرة أخرى">Try Again</button>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="text-center mt-6 text-xs text-gray-400">
+        <p data-en="Powered by FLOOSS — Sharia-compliant financing" data-ar="مدعوم من فلوس — تمويل متوافق مع الشريعة">Powered by FLOOSS — Sharia-compliant financing</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== State =====
+    const API_BASE = window.location.origin + '/api/flooss';
+    let currentLang = 'en';
+    let orderId = '';
+    let orderAmount = 0;
+    let phoneNumber = '';
+    let otpTimerInterval = null;
+    let pollInterval = null;
+    let pollStartTime = null;
+
+    // ===== Init =====
+    (function init() {
+      const params = new URLSearchParams(window.location.search);
+      orderId = params.get('order') || '';
+      orderAmount = parseFloat(params.get('amount') || '0');
+      const returnUrl = params.get('return') || '';
+
+      if (orderId) {
+        document.getElementById('orderName').textContent = '#' + orderId;
+      }
+      if (orderAmount > 0) {
+        document.getElementById('orderTotal').textContent = 'BHD ' + orderAmount.toFixed(3);
+        document.getElementById('orderInfo').classList.remove('hidden');
+      }
+      if (returnUrl) {
+        document.getElementById('returnToStore').href = returnUrl;
+      }
+
+      // Auto-detect Arabic from browser
+      const browserLang = navigator.language || navigator.userLanguage;
+      if (browserLang.startsWith('ar')) {
+        toggleLanguage();
+      }
+    })();
+
+    // ===== Language =====
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'ar' : 'en';
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.documentElement.lang = currentLang;
+      document.getElementById('langToggle').textContent = currentLang === 'ar' ? 'English' : 'العربية';
+
+      document.querySelectorAll('[data-en]').forEach(el => {
+        el.textContent = el.getAttribute('data-' + currentLang);
+      });
+    }
+
+    // ===== Navigation =====
+    function goToStep(step) {
+      document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+      document.getElementById('step-' + step).classList.add('active');
+    }
+
+    function showError(elementId, message) {
+      const el = document.getElementById(elementId);
+      el.textContent = message;
+      el.classList.remove('hidden');
+    }
+
+    function hideError(elementId) {
+      document.getElementById(elementId).classList.add('hidden');
+    }
+
+    function setLoading(btnId, loading) {
+      const btn = document.getElementById(btnId);
+      if (loading) {
+        btn.disabled = true;
+        btn.dataset.originalHtml = btn.innerHTML;
+        btn.innerHTML = '<span class="spinner" style="width:20px;height:20px;border-width:2px;vertical-align:middle;"></span>';
+      } else {
+        btn.disabled = false;
+        btn.innerHTML = btn.dataset.originalHtml;
+      }
+    }
+
+    // ===== FLOOSS Error Messages =====
+    const ERROR_MESSAGES = {
+      en: {
+        '21': 'This payment method is not available for this merchant.',
+        '35': 'This phone number is not registered on FLOOSS.',
+        '3c': 'Your FLOOSS account is not active. Please contact FLOOSS support.',
+        '37': 'Please repay your overdue installments before making a new purchase.',
+        '38': 'Your account is on a cooldown period. Please try again later.',
+        '42': 'Your account is on a cooldown period. Please try again later.',
+        '3S': 'Please apply for FLOOSS Split in the FLOOSS app first.',
+        '40': 'Please apply for FLOOSS Split in the FLOOSS app first.',
+        '23': 'Your FLOOSS Split is not active. Please check your FLOOSS app.',
+        '31': 'Please try checking out again.',
+        '41': 'Please repay your overdue installments first.',
+        '43': 'Please renew your residency permit to continue.',
+        '44': 'Your FLOOSS limit is not active.',
+        '45': 'Minimum purchase amount is BHD 10.',
+        '4c': 'Maximum purchase amount is BHD 1,000.',
+        '2S': 'You have an incomplete purchase in progress. Please complete or cancel it first.',
+        '30': 'Your FLOOSS limit is not active.',
+        '4S': 'Unable to proceed due to an existing finance obligation.',
+        '50': 'User not found. Please check the phone number.',
+        '51': 'Unable to proceed with this account.',
+        '32': 'Payment request is not valid. Please try again.',
+        '33': 'Please apply for FLOOSS Split in the FLOOSS app.',
+        '34': 'Please apply for FLOOSS Split in the FLOOSS app.',
+      },
+      ar: {
+        '21': 'طريقة الدفع هذه غير متاحة لهذا التاجر.',
+        '35': 'رقم الهاتف هذا غير مسجل في فلوس.',
+        '3c': 'حساب فلوس الخاص بك غير نشط. يرجى التواصل مع دعم فلوس.',
+        '37': 'يرجى سداد الأقساط المتأخرة قبل إجراء عملية شراء جديدة.',
+        '38': 'حسابك في فترة انتظار. يرجى المحاولة لاحقًا.',
+        '42': 'حسابك في فترة انتظار. يرجى المحاولة لاحقًا.',
+        '3S': 'يرجى التقدم بطلب فلوس سبليت في تطبيق فلوس أولاً.',
+        '40': 'يرجى التقدم بطلب فلوس سبليت في تطبيق فلوس أولاً.',
+        '23': 'فلوس سبليت الخاص بك غير نشط. يرجى التحقق من تطبيق فلوس.',
+        '31': 'يرجى إعادة المحاولة.',
+        '41': 'يرجى سداد الأقساط المتأخرة أولاً.',
+        '43': 'يرجى تجديد تصريح الإقامة للمتابعة.',
+        '44': 'حد فلوس الخاص بك غير نشط.',
+        '45': 'الحد الأدنى للشراء هو 10 دينار بحريني.',
+        '4c': 'الحد الأقصى للشراء هو 1,000 دينار بحريني.',
+        '2S': 'لديك عملية شراء غير مكتملة. يرجى إتمامها أو إلغاؤها أولاً.',
+        '30': 'حد فلوس الخاص بك غير نشط.',
+        '4S': 'غير قادر على المتابعة بسبب التزام مالي قائم.',
+        '50': 'المستخدم غير موجود. يرجى التحقق من رقم الهاتف.',
+        '51': 'غير قادر على المتابعة مع هذا الحساب.',
+        '32': 'طلب الدفع غير صالح. يرجى المحاولة مرة أخرى.',
+        '33': 'يرجى التقدم بطلب فلوس سبليت في تطبيق فلوس.',
+        '34': 'يرجى التقدم بطلب فلوس سبليت في تطبيق فلوس.',
+      },
+    };
+
+    function getErrorMessage(code, fallback) {
+      const msgs = ERROR_MESSAGES[currentLang] || ERROR_MESSAGES.en;
+      return msgs[code] || fallback || (currentLang === 'ar' ? 'حدث خطأ. يرجى المحاولة مرة أخرى.' : 'An error occurred. Please try again.');
+    }
+
+    // ===== API Calls =====
+    async function apiCall(endpoint, body) {
+      const res = await fetch(API_BASE + endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      return res.json();
+    }
+
+    // ===== Step 1: Send OTP =====
+    async function handleSendOtp() {
+      hideError('phoneError');
+      phoneNumber = document.getElementById('phoneInput').value.trim();
+
+      if (!/^\d{8}$/.test(phoneNumber)) {
+        showError('phoneError', currentLang === 'ar' ? 'يرجى إدخال رقم هاتف بحريني مكون من 8 أرقام' : 'Please enter a valid 8-digit Bahrain number');
+        return;
+      }
+
+      setLoading('sendOtpBtn', true);
+
+      try {
+        const result = await apiCall('/send-otp', { phoneNumber, orderId, orderAmount });
+
+        if (result.success) {
+          document.getElementById('otpPhone').textContent = '+973 ' + phoneNumber;
+          goToStep('otp');
+          startOtpTimer();
+          document.getElementById('otpInput').focus();
+        } else {
+          const msg = result.details || result.error;
+          if (msg && msg.toLowerCase().includes('download')) {
+            showError('phoneError', currentLang === 'ar'
+              ? 'يرجى تحميل تطبيق فلوس والتسجيل قبل الدفع.'
+              : 'Please download the FLOOSS app and register before checkout.');
+          } else {
+            showError('phoneError', msg);
+          }
+        }
+      } catch (err) {
+        showError('phoneError', currentLang === 'ar' ? 'خطأ في الاتصال. حاول مرة أخرى.' : 'Connection error. Please try again.');
+      }
+
+      setLoading('sendOtpBtn', false);
+    }
+
+    // ===== OTP Timer =====
+    function startOtpTimer() {
+      let seconds = 60;
+      document.getElementById('resendBtn').classList.add('hidden');
+      document.getElementById('otpTimer').classList.remove('hidden');
+
+      if (otpTimerInterval) clearInterval(otpTimerInterval);
+
+      otpTimerInterval = setInterval(() => {
+        seconds--;
+        document.getElementById('otpTimer').textContent = (currentLang === 'ar' ? 'ينتهي خلال ' : 'Expires in ') + seconds + 's';
+
+        if (seconds <= 0) {
+          clearInterval(otpTimerInterval);
+          document.getElementById('otpTimer').classList.add('hidden');
+          document.getElementById('resendBtn').classList.remove('hidden');
+        }
+      }, 1000);
+    }
+
+    async function handleResendOtp() {
+      setLoading('verifyOtpBtn', true);
+      try {
+        await apiCall('/send-otp', { phoneNumber, orderId, orderAmount });
+        startOtpTimer();
+      } catch (err) {
+        showError('otpError', currentLang === 'ar' ? 'فشل إعادة إرسال الرمز.' : 'Failed to resend OTP.');
+      }
+      setLoading('verifyOtpBtn', false);
+    }
+
+    // ===== Step 2: Verify OTP =====
+    async function handleVerifyOtp() {
+      hideError('otpError');
+      const otp = document.getElementById('otpInput').value.trim();
+
+      if (!/^\d{6}$/.test(otp)) {
+        showError('otpError', currentLang === 'ar' ? 'يرجى إدخال رمز مكون من 6 أرقام' : 'Please enter a 6-digit code');
+        return;
+      }
+
+      setLoading('verifyOtpBtn', true);
+
+      try {
+        const result = await apiCall('/verify-otp', { phoneNumber, otp, orderId });
+
+        if (result.success) {
+          // OTP verified — now send payment request
+          await handlePaymentRequest();
+        } else {
+          const msg = result.details || result.error;
+          if (msg && msg.toLowerCase().includes('expired')) {
+            showError('otpError', currentLang === 'ar' ? 'انتهت صلاحية الرمز. يرجى إعادة الإرسال.' : 'OTP has expired. Please resend.');
+          } else if (msg && msg.toLowerCase().includes('incorrect')) {
+            showError('otpError', currentLang === 'ar' ? 'رمز غير صحيح. حاول مرة أخرى.' : 'Incorrect OTP. Please try again.');
+          } else {
+            showError('otpError', msg);
+          }
+        }
+      } catch (err) {
+        showError('otpError', currentLang === 'ar' ? 'خطأ في الاتصال. حاول مرة أخرى.' : 'Connection error. Please try again.');
+      }
+
+      setLoading('verifyOtpBtn', false);
+    }
+
+    // ===== Step 3: Payment Request =====
+    async function handlePaymentRequest() {
+      goToStep('processing');
+
+      try {
+        const result = await apiCall('/payment-request', { orderId });
+
+        if (result.success) {
+          // Start polling for payment status
+          startPolling();
+        } else {
+          const errorMsg = getErrorMessage(result.code, result.message);
+          showPaymentError(errorMsg);
+        }
+      } catch (err) {
+        showPaymentError(currentLang === 'ar' ? 'فشل إرسال طلب الدفع.' : 'Failed to send payment request.');
+      }
+    }
+
+    // ===== Step 4: Poll Status =====
+    function startPolling() {
+      pollStartTime = Date.now();
+      const POLL_TIMEOUT = 5 * 60 * 1000; // 5 minutes
+
+      pollInterval = setInterval(async () => {
+        const elapsed = Date.now() - pollStartTime;
+
+        // Update timer display
+        const remaining = Math.max(0, Math.ceil((POLL_TIMEOUT - elapsed) / 1000));
+        const mins = Math.floor(remaining / 60);
+        const secs = remaining % 60;
+        document.getElementById('pollTimer').textContent =
+          (currentLang === 'ar' ? 'المتبقي: ' : 'Time remaining: ') +
+          mins + ':' + secs.toString().padStart(2, '0');
+
+        // Timeout
+        if (elapsed >= POLL_TIMEOUT) {
+          clearInterval(pollInterval);
+          showPaymentError(currentLang === 'ar' ? 'انتهت مهلة الدفع. يرجى المحاولة مرة أخرى.' : 'Payment timed out. Please try again.');
+          return;
+        }
+
+        try {
+          const result = await apiCall('/check-status', { orderId });
+
+          if (result.status === 'SUCCESS') {
+            clearInterval(pollInterval);
+            goToStep('success');
+          } else if (result.status === 'FAILED') {
+            clearInterval(pollInterval);
+            showPaymentError(result.message || (currentLang === 'ar' ? 'فشل الدفع.' : 'Payment failed.'));
+          }
+          // PENDING — keep polling
+        } catch (err) {
+          // Network error — keep polling, don't stop
+          console.error('Poll error:', err);
+        }
+      }, 4000); // Poll every 4 seconds
+    }
+
+    function showPaymentError(message) {
+      document.getElementById('errorMessage').textContent = message;
+      goToStep('error');
+    }
+
+    function resetFlow() {
+      if (pollInterval) clearInterval(pollInterval);
+      if (otpTimerInterval) clearInterval(otpTimerInterval);
+      document.getElementById('phoneInput').value = '';
+      document.getElementById('otpInput').value = '';
+      hideError('phoneError');
+      hideError('otpError');
+      goToStep('phone');
+    }
+  </script>
+</body>
+</html>
