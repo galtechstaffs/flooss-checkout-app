@@ -103,6 +103,29 @@ async function getOrderByName(orderName) {
   return edges.length > 0 ? edges[0].node : null;
 }
 
+// Get order by numeric ID
+async function getOrderById(numericId) {
+  const gid = `gid://shopify/Order/${numericId}`;
+  const result = await graphql(`
+    query getOrderById($id: ID!) {
+      order(id: $id) {
+        id
+        name
+        displayFinancialStatus
+        paymentGatewayNames
+        totalPriceSet {
+          shopMoney {
+            amount
+            currencyCode
+          }
+        }
+      }
+    }
+  `, { id: gid });
+
+  return result.data.order || null;
+}
+
 // Register webhook programmatically
 async function registerWebhook(topic, callbackUrl) {
   const client = getAdminClient();
@@ -129,6 +152,7 @@ module.exports = {
   markOrderAsPaid,
   cancelOrder,
   getOrderByName,
+  getOrderById,
   registerWebhook,
   verifyWebhookHmac,
   graphql,

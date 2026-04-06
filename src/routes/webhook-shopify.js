@@ -64,20 +64,44 @@ router.post('/orders-create', verifyShopifyWebhook, async (req, res) => {
 });
 
 // GET /webhook/shopify/order-status/:orderName — check if order is a FLOOSS order
-router.get('/order-status/:orderName', (req, res) => {
+router.get('/order-status/:orderName', async (req, res) => {
   const orderName = req.params.orderName;
-  const order = pendingOrders.get(orderName) || pendingOrders.get('#' + orderName);
 
+  // Check in-memory first
+  const order = pendingOrders.get(orderName) || pendingOrders.get('#' + orderName);
   if (order) {
-    res.json({
+    return res.json({
       isFlooss: true,
       orderName: order.orderName,
       totalPrice: order.totalPrice,
       currency: order.currency,
       verifyUrl: `${config.server.baseUrl}/flooss/verify?order=${encodeURIComponent(order.orderName)}&amount=${order.totalPrice}`,
     });
-  } else {
-    res.json({ isFlooss: false });
+  }
+
+  // Fall back to Shopify API (handles server restarts / missed webhooks)
+  try {
+    const shopifyOrder = await shopifyApi.getOrderById(orderName);
+    if (!shopifyOrder) return res.json({ isFlooss: false });
+
+    const isFlooss = shopifyOrder.paymentGatewayNames?.some(
+      (g) => g.toLowerCase().includes('floos')
+    );
+    if (!isFlooss) return res.json({ isFlooss: false });
+
+    const totalPrice = shopifyOrder.totalPriceSet?.shopMoney?.amount || '0';
+    const name = shopifyOrder.name;
+
+    return res.json({
+      isFlooss: true,
+      orderName: name,
+      totalPrice,
+      currency: shopifyOrder.totalPriceSet?.shopMoney?.currencyCode || '',
+      verifyUrl: `${config.server.baseUrl}/flooss/verify?order=${encodeURIComponent(name)}&amount=${totalPrice}`,
+    });
+  } catch (err) {
+    console.error('[order-status] Shopify lookup failed:', err.message);
+    return res.json({ isFlooss: false });
   }
 });
 

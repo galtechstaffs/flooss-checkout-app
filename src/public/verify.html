@@ -164,14 +164,33 @@
     let pollStartTime = null;
 
     // ===== Init =====
-    (function init() {
+    (async function init() {
       const params = new URLSearchParams(window.location.search);
-      orderId = params.get('order') || '';
-      orderAmount = parseFloat(params.get('amount') || '0');
       const returnUrl = params.get('return') || '';
 
+      // Support both ?order=#NAME&amount=X (from webhook) and ?orderId=NUMERIC (from extension)
+      orderId = params.get('order') || '';
+      orderAmount = parseFloat(params.get('amount') || '0');
+      const numericId = params.get('orderId') || '';
+
+      // If we only have a numeric ID, fetch order details from backend
+      if (!orderId && numericId) {
+        try {
+          const res = await fetch('/webhook/shopify/order-status/' + numericId);
+          const data = await res.json();
+          if (data.isFlooss) {
+            orderId = data.orderName || numericId;
+            orderAmount = parseFloat(data.totalPrice || '0');
+          } else {
+            orderId = numericId;
+          }
+        } catch (e) {
+          orderId = numericId;
+        }
+      }
+
       if (orderId) {
-        document.getElementById('orderName').textContent = '#' + orderId;
+        document.getElementById('orderName').textContent = orderId.startsWith('#') ? orderId : '#' + orderId;
       }
       if (orderAmount > 0) {
         document.getElementById('orderTotal').textContent = 'BHD ' + orderAmount.toFixed(3);
@@ -310,6 +329,8 @@
       setLoading('sendOtpBtn', true);
 
       try {
+        
+        
         const result = await apiCall('/send-otp', { phoneNumber, orderId, orderAmount });
 
         if (result.success) {
