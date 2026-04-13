@@ -156,7 +156,8 @@
     // ===== State =====
     const API_BASE = window.location.origin + '/api/flooss';
     let currentLang = 'en';
-    let orderId = '';
+    let orderId = '';         // order name e.g. #1035 (display + session key)
+    let merchantOrderId = ''; // numeric Shopify ID e.g. 7928393990206 (sent to FLOOSS)
     let orderAmount = 0;
     let phoneNumber = '';
     let otpTimerInterval = null;
@@ -175,6 +176,7 @@
 
       // If we only have a numeric ID, fetch order details from backend
       if (!orderId && numericId) {
+        merchantOrderId = numericId;
         try {
           const res = await fetch('/webhook/shopify/order-status/' + numericId);
           const data = await res.json();
@@ -187,6 +189,9 @@
         } catch (e) {
           orderId = numericId;
         }
+      } else if (orderId) {
+        // came via ?order=#1035&amount=X — extract numeric from URL or use name as fallback
+        merchantOrderId = numericId || orderId.replace('#', '');
       }
 
       if (orderId) {
@@ -331,7 +336,7 @@
       try {
         
         
-        const result = await apiCall('/send-otp', { phoneNumber, orderId, orderAmount });
+        const result = await apiCall('/send-otp', { phoneNumber, orderId: merchantOrderId, orderAmount });
 
         if (result.success) {
           document.getElementById('otpPhone').textContent = '+973 ' + phoneNumber;
@@ -378,7 +383,7 @@
     async function handleResendOtp() {
       setLoading('verifyOtpBtn', true);
       try {
-        await apiCall('/send-otp', { phoneNumber, orderId, orderAmount });
+        await apiCall('/send-otp', { phoneNumber, orderId: merchantOrderId, orderAmount });
         startOtpTimer();
       } catch (err) {
         showError('otpError', currentLang === 'ar' ? 'فشل إعادة إرسال الرمز.' : 'Failed to resend OTP.');
@@ -399,7 +404,7 @@
       setLoading('verifyOtpBtn', true);
 
       try {
-        const result = await apiCall('/verify-otp', { phoneNumber, otp, orderId });
+        const result = await apiCall('/verify-otp', { phoneNumber, otp, orderId: merchantOrderId });
 
         if (result.success) {
           // OTP verified — now send payment request
@@ -426,7 +431,7 @@
       goToStep('processing');
 
       try {
-        const result = await apiCall('/payment-request', { orderId });
+        const result = await apiCall('/payment-request', { orderId: merchantOrderId });
 
         if (result.success) {
           // Start polling for payment status
@@ -464,7 +469,7 @@
         }
 
         try {
-          const result = await apiCall('/check-status', { orderId });
+          const result = await apiCall('/check-status', { orderId: merchantOrderId });
 
           if (result.status === 'SUCCESS') {
             clearInterval(pollInterval);

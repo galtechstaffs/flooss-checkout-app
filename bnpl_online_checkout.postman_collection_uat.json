@@ -1,0 +1,415 @@
+{
+  "info": {
+    "_postman_id": "0deec41a-3cc2-4626-918b-d4fc8b0863a4",
+    "name": "bnpl_online_checkout",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "46770485"
+  },
+  "item": [
+    {
+      "name": "1. Merchant token",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "username",
+              "value": "eliza@yaraonline.co",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "Yara@123",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{uat}}/api/v1/oauth/token?grant_type=password&scope=back_office&client_id=back-office-frontend&client_secret=5733dc7a-0f09-48be-a70c-33bb29c041f8&device_type=WEB",
+          "host": [
+            "{{uat}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "oauth",
+            "token"
+          ],
+          "query": [
+            {
+              "key": "grant_type",
+              "value": "password"
+            },
+            {
+              "key": "scope",
+              "value": "back_office"
+            },
+            {
+              "key": "client_id",
+              "value": "back-office-frontend"
+            },
+            {
+              "key": "client_secret",
+              "value": "5733dc7a-0f09-48be-a70c-33bb29c041f8"
+            },
+            {
+              "key": "device_type",
+              "value": "WEB"
+            },
+            {
+              "key": "device_token",
+              "value": "0ba118c8-b6e7-48fc-a88a-f7913b990cd8",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Generated from cURL: curl --location 'http://localhost:8080/pie/api/v1/oauth/token?grant_type=password&scope=back_office&client_id=back-office-frontend&client_secret=5733dc7a-0f09-48be-a70c-33bb29c041f8' \\\n--form 'username=\"admin@pie.com\"' \\\n--form 'password=\"1234\"'"
+      },
+      "response": []
+    },
+    {
+      "name": "2. verify-flooss-account-with-otp",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer bfd40e90-5f8f-422c-8981-427b3ed673e4"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"phoneNumber\" : \"33123433\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{uat}}/api/v1/bo/merchants/verify-flooss-account-with-otp",
+          "host": [
+            "{{uat}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "bo",
+            "merchants",
+            "verify-flooss-account-with-otp"
+          ]
+        },
+        "description": "Generated from cURL: curl --location 'http://localhost:8080/pie/api/v1/bo/merchants/verify-flooss-account-with-otp' \\\n--header 'Content-Type: application/json' \\\n--header 'Authorization: Bearer 966345b9-f582-44de-a44e-f0b4c4a7c76c' \\\n--data '{\n    \"phoneNumber\" : \"33800001\"\n}'"
+      },
+      "response": []
+    },
+    {
+      "name": "3. encrypt-string",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer 966345b9-f582-44de-a44e-f0b4c4a7c76c"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"stringToBeEncrypted\":\"123456\",\n    \"key\":\"c6d53c5d25ba2b0df16edbf40ecc80d7\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{uat}}/api/v1/bo/merchants/encrypt-string",
+          "host": [
+            "{{uat}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "bo",
+            "merchants",
+            "encrypt-string"
+          ]
+        },
+        "description": "Generated from cURL: curl --location 'http://localhost:8080/pie/api/v1/bo/merchants/encrypt-string' \\\n--header 'Content-Type: application/json' \\\n--header 'Authorization: Bearer 966345b9-f582-44de-a44e-f0b4c4a7c76c' \\\n--data '{\n    \"stringToBeEncrypted\":\"215311\",\n    \"key\":\"c6d53c5d25ba2b0df16edbf40ecc80d7\"\n}'"
+      },
+      "response": []
+    },
+    {
+      "name": "4. verify-customer-otp",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer 966345b9-f582-44de-a44e-f0b4c4a7c76c"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"phoneNumber\" : \"33123433\",\r\n    \"encryptedOtp\" : \"em3eHyhPS3yQyMbsXTA/BVSBzwE9Kk7Vh/NU/TDWEo0=\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{uat}}/api/v1/bo/merchants/verify-customer-otp",
+          "host": [
+            "{{uat}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "bo",
+            "merchants",
+            "verify-customer-otp"
+          ]
+        },
+        "description": "Generated from cURL: curl --location 'http://localhost:8080/pie/api/v1/bo/merchants/verify-customer-otp' \\\n--header 'Content-Type: application/json' \\\n--header 'Authorization: Bearer 966345b9-f582-44de-a44e-f0b4c4a7c76c' \\\n--data '{\n    \"phoneNumber\" : \"33800001\",\n    \"encryptedOtp\" : \"8V1jUp8XwDefpc1NWhRXe01Rk75LWlj8k5tf/vU54rQ=\""
+      },
+      "response": []
+    },
+    {
+      "name": "5. payment-request",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer c7fc2937-6869-408e-b369-d98b7539586a",
+            "disabled": true
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"phoneNumber\": \"33123433\",\r\n    \"merchantId\": 194,\r\n    \"transactionAmount\" : 113,\r\n    \"merchantTransactionType\" : \"ONLINE_CHECKOUT\",\r\n    \"merchantOrderId\": \"7928393990206\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{uat}}/api/v1/bo/merchants/payment-request",
+          "host": [
+            "{{uat}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "bo",
+            "merchants",
+            "payment-request"
+          ]
+        },
+        "description": "Generated from cURL: curl --location 'http://localhost:8080/pie/api/v1/bo/merchants/payment-request' \\\n--header 'Content-Type: application/json' \\\n--header 'Authorization: Bearer 801134bf-f170-4c8b-bc52-6b389b11a87b' \\\n--data '{\n    \"phoneNumber\": \"65000018\",\n    \"merchantId\": 1,\n    \"transactionAmount\" : 100\n "
+      },
+      "response": []
+    },
+    {
+      "name": "6. check the status",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer 966345b9-f582-44de-a44e-f0b4c4a7c76c"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"phoneNumber\": \"33123433\",\n    \"transactionAmount\": 113,\n    \"referenceId\": 2117,\n    \"merchantOrderId\": \"7928393990206\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{uat}}/api/v1/bo/merchants/online-checkout/status",
+          "host": [
+            "{{uat}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "bo",
+            "merchants",
+            "online-checkout",
+            "status"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "7. merchant notification",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer 966345b9-f582-44de-a44e-f0b4c4a7c76c"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"status\" : \"SUCCEED\",\n    \"transactionNumber\" : 11,\n    \"merchantOrderId\": \"7928393990206\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{uat}}/api/v1/bo/notify/flooss-merchant",
+          "host": [
+            "{{uat}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "bo",
+            "notify",
+            "flooss-merchant"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://testflooss.tamhere.com/pie",
+      "type": "string"
+    },
+    {
+      "key": "qa",
+      "value": "https://devflooss.tamhere.com/pie-qa",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "29e2eb52-5efa-4d32-9001-d13b14515ce9",
+      "type": "string"
+    }
+  ]
+}

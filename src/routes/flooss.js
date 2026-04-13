@@ -98,7 +98,8 @@ router.post('/payment-request', async (req, res) => {
       session.orderAmount,
       session.orderId
     );
-
+    console.log('test');
+    
     if (result.code === 0) {
       session.status = 'payment_requested';
       session.referenceId = result.data?.referenceId;

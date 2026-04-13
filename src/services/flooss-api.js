@@ -99,15 +99,18 @@ async function verifyOtp(phoneNumber, encryptedOtp) {
 async function sendPaymentRequest(phoneNumber, transactionAmount, merchantOrderId) {
   const token = await getMerchantToken();
 
+  const payload = {
+    merchantId: config.flooss.merchantId,
+    transactionAmount,
+    phoneNumber,
+    merchantTransactionType: 'ONLINE_CHECKOUT',
+    merchantOrderId,
+  };
+  console.log('[FLOOSS] Payment request payload:', JSON.stringify(payload));
+
   const res = await axios.post(
     `${config.flooss.baseUrl}/api/v1/bo/merchants/payment-request`,
-    {
-      merchantId: config.flooss.merchantId,
-      transactionAmount,
-      phoneNumber,
-      merchantTransactionType: 'ONLINE_CHECKOUT',
-      merchantOrderId,
-    },
+    payload,
     {
       headers: {
         Authorization: `Bearer ${token}`,
