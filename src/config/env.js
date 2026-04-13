@@ -4,6 +4,7 @@ module.exports = {
   flooss: {
     baseUrl: process.env.FLOOSS_BASE_URL,
     merchantId: parseInt(process.env.FLOOSS_MERCHANT_ID, 10),
+    clientId: process.env.FLOOSS_CLIENT_ID,
     clientSecret: process.env.FLOOSS_CLIENT_SECRET,
     merchantEmail: process.env.FLOOSS_MERCHANT_EMAIL,
     merchantPassword: process.env.FLOOSS_MERCHANT_PASSWORD,

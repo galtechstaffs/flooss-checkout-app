@@ -1,5 +1,4 @@
 const axios = require('axios');
-const { v4: uuidv4 } = require('uuid');
 const config = require('../config/env');
 
 let cachedToken = null;
@@ -13,20 +12,11 @@ async function getMerchantToken() {
   }
 
   const formData = new FormData();
-  formData.append('username', config.flooss.merchantEmail);
-  formData.append('password', config.flooss.merchantPassword);
-
-  const params = new URLSearchParams({
-    grant_type: 'password',
-    scope: 'back_office',
-    client_id: 'back-office-frontend',
-    client_secret: config.flooss.clientSecret,
-    device_type: 'WEB',
-    device_token: uuidv4(),
-  });
+  formData.append('client_id', config.flooss.clientId);
+  formData.append('client_secret', config.flooss.clientSecret);
 
   const res = await axios.post(
-    `${config.flooss.baseUrl}/api/v1/oauth/token?${params.toString()}`,
+    `${config.flooss.baseUrl}/api/v1/oauth/token?grant_type=client_credentials`,
     formData,
     { headers: { 'Content-Type': 'multipart/form-data' } }
   );
