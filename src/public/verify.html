@@ -474,6 +474,9 @@
           if (result.status === 'SUCCESS') {
             clearInterval(pollInterval);
             goToStep('success');
+            if (returnUrl) {
+              setTimeout(() => { window.location.href = returnUrl; }, 3000);
+            }
           } else if (result.status === 'FAILED') {
             clearInterval(pollInterval);
             showPaymentError(result.message || (currentLang === 'ar' ? 'فشل الدفع.' : 'Payment failed.'));

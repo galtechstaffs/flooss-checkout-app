@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const shopifyApi = require('../services/shopify-api');
+const shopifyWebhook = require('./webhook-shopify');
 
 // POST /webhook/flooss
 // Step 7: FLOOSS sends payment confirmation webhook
@@ -30,6 +31,7 @@ router.post('/', async (req, res) => {
         return res.status(500).json({ error: 'Failed to mark order as paid', details: result.userErrors });
       }
 
+      shopifyWebhook.clearCancelTimer(merchantOrderId);
       console.log(`[FLOOSS Webhook] Order ${merchantOrderId} marked as paid`);
       return res.json({ success: true, message: 'Order marked as paid' });
     }

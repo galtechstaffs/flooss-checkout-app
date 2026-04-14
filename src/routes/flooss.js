@@ -13,7 +13,7 @@ router.post('/send-otp', async (req, res) => {
   try {
     const { phoneNumber, orderId, orderAmount } = req.body;
 
-    if (!phoneNumber || !orderId || !orderAmount) {
+    if (!phoneNumber || !orderId || orderAmount === undefined || orderAmount === null || orderAmount === '') {
       return res.status(400).json({ error: 'phoneNumber, orderId, and orderAmount are required' });
     }
 
@@ -150,7 +150,7 @@ router.post('/check-status', async (req, res) => {
       return res.json({ success: true, status: 'SUCCESS', message: result.message });
     }
 
-    if (code === '500c') {
+    if (code === '5006') {
       return res.json({ success: true, status: 'PENDING', message: 'Payment in progress' });
     }
 

@@ -17,7 +17,7 @@ export default reactExtension("purchase.thank-you.block.render", () => <FloossPa
 
 function FloossPayment() {
   const api = useApi();
-  const { backend_url } = useSettings();
+  const { backend_url, store_url } = useSettings();
   const paymentOptions = useSelectedPaymentOptions();
   const orderConfirmation = useSubscription(api.orderConfirmation);
 
@@ -28,7 +28,8 @@ function FloossPayment() {
   const gid = orderConfirmation?.order?.id || "";
   const numericId = gid.split("/").pop() || "";
   const base = (backend_url || "").trim();
-  const finalVerifyUrl = `${base}/flooss/verify${numericId ? `?orderId=${numericId}` : ""}`;
+  const returnUrl = (store_url || '').trim();
+  const finalVerifyUrl = `${base}/flooss/verify${numericId ? `?orderId=${numericId}` : ""}${returnUrl ? `&return=${encodeURIComponent(returnUrl)}` : ""}`;
 
   return (
     <Banner status="warning">
