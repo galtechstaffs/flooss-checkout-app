@@ -16,7 +16,7 @@ module.exports = {
     apiSecret: process.env.SHOPIFY_API_SECRET,
     adminApiToken: process.env.SHOPIFY_ADMIN_API_TOKEN,
     webhookSecret: process.env.SHOPIFY_WEBHOOK_SECRET,
-    apiVersion: process.env.SHOPIFY_API_VERSION || '2025-04',
+    apiVersion: process.env.SHOPIFY_API_VERSION || '2026-04',
   },
   server: {
     port: parseInt(process.env.PORT, 10) || 3000,

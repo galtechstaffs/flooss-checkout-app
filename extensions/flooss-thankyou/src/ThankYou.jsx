@@ -23,6 +23,8 @@ function FloossPayment() {
 
   const isFlooss = paymentOptions?.some((p) => p.handle === FLOOSS_HANDLE) || false;
 
+  console.log("Payment options:", JSON.stringify(paymentOptions));
+
   if (!isFlooss) return null;
 
   const gid = orderConfirmation?.order?.id || "";
